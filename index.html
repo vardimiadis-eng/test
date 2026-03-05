@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Λογιστικό Αποτέλεσμα 2025 – Τρόντσος Όμηρος</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #f7f8fc;
+    --card: #ffffff;
+    --navy: #1a2341;
+    --blue: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy);
+    color: white;
+    padding: 1.1rem 1rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.15rem;
+    line-height: 1.2;
+  }
+  .header-left p { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .header-right .year { font-size: 1.9rem; font-weight: 700; color: #60a5fa; line-height: 1; text-align: right; }
+  .header-right .label { font-size: 0.58rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; text-align: right; }
+
+  /* ── TABS ── */
+  .tabs {
+    background: var(--navy);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 1 0 auto;
+    padding: 0.85rem 0.9rem;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+    min-height: 48px;
+    text-align: center;
+  }
+  .tab-btn.active { color: #60a5fa; border-bottom-color: #60a5fa; }
+
+  /* ── MAIN ── */
+  .main { padding: 0.85rem; max-width: 1300px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 0.8rem 0.9rem;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--blue);
+  }
+  .kpi-card.green { border-left-color: var(--green); }
+  .kpi-card.red   { border-left-color: var(--red); }
+  .kpi-card.amber { border-left-color: var(--amber); }
+  .kpi-label { font-size: 0.62rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+  .kpi-value { font-size: 1.25rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .kpi-sub { font-size: 0.65rem; color: var(--muted); margin-top: 0.28rem; }
+  .kpi-badge {
+    display: inline-block;
+    padding: 0.1rem 0.4rem;
+    border-radius: 99px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    margin-top: 0.3rem;
+  }
+  .badge-green { background: #dcfce7; color: var(--green); }
+  .badge-red   { background: #fee2e2; color: var(--red); }
+  .badge-amber { background: #fef3c7; color: var(--amber); }
+
+  /* ── CHART CARD ── */
+  .chart-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 0.7rem;
+  }
+  .chart-title { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 0.18rem; }
+  .chart-sub   { font-size: 0.66rem; color: var(--muted); margin-bottom: 0.85rem; }
+  .chart-wrap  { position: relative; height: 195px; }
+  .chart-wrap.tall { height: 230px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 0.62rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted); margin-bottom: 0.65rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── INSIGHT BOX ── */
+  .insight-box {
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    border-radius: 10px; padding: 0.8rem 0.9rem;
+    margin-bottom: 0.7rem; font-size: 0.76rem;
+    line-height: 1.65; color: #1e40af;
+  }
+
+  /* ── MONTH PILLS ── */
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+  .month-pill {
+    border-radius: 8px; padding: 0.55rem 0.35rem;
+    text-align: center; background: var(--card);
+    box-shadow: var(--shadow); border-top: 3px solid var(--green);
+  }
+  .month-pill.neg-month { border-top-color: var(--red); }
+  .month-pill .m-name { font-size: 0.58rem; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 0.22rem; }
+  .month-pill .m-val  { font-size: 0.7rem; font-weight: 700; }
+  .month-pill .m-val.pos { color: var(--green); }
+  .month-pill .m-val.neg { color: var(--red); }
+
+  /* ── TABLE ── */
+  .table-card {
+    background: var(--card); border-radius: 10px;
+    padding: 0.9rem; box-shadow: var(--shadow);
+    margin-bottom: 0.7rem;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 460px; }
+  thead th {
+    text-align: right; font-weight: 600; font-size: 0.6rem;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 0.4rem 0.55rem; border-bottom: 2px solid var(--border);
+  }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 0.48rem 0.55rem; text-align: right; border-bottom: 1px solid var(--border); }
+  tbody td:first-child { text-align: left; font-weight: 500; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.total td { font-weight: 700; background: #f1f5f9; font-size: 0.73rem; }
+  tbody tr.highlight td { background: #eff6ff; }
+  .neg { color: var(--red); }
+  .pos { color: var(--green); }
+
+  /* ── TABLET (≥ 640px) ── */
+  @media (min-width: 640px) {
+    .header { padding: 1.5rem 1.75rem 1.25rem; }
+    .header-left h1 { font-size: 1.4rem; }
+    .header-right .year { font-size: 2.3rem; }
+    .main { padding: 1.25rem 1.5rem; }
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    .kpi-value { font-size: 1.45rem; }
+    .chart-wrap { height: 215px; }
+    .chart-wrap.tall { height: 260px; }
+    .month-grid { grid-template-columns: repeat(6, 1fr); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .two-col .chart-card { margin-bottom: 0; }
+  }
+
+  /* ── DESKTOP (≥ 1024px) ── */
+  @media (min-width: 1024px) {
+    .header { padding: 2rem 2.5rem 1.75rem; }
+    .header-left h1 { font-size: 1.6rem; }
+    .header-right .year { font-size: 2.5rem; }
+    .main { padding: 2rem 2.5rem; }
+    .kpi-grid { grid-template-columns: repeat(6, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    .kpi-value { font-size: 1.6rem; }
+    .chart-wrap { height: 240px; }
+    .chart-wrap.tall { height: 300px; }
+    .month-grid { grid-template-columns: repeat(12, 1fr); }
+    .month-pill .m-val { font-size: 0.78rem; }
+    .chart-card { margin-bottom: 1.25rem; }
+    .table-card { margin-bottom: 1.25rem; }
+    .two-col { gap: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Τρόντσος Όμηρος</h1>
+    <p>Λογιστικό Αποτέλεσμα · 12μηνο</p>
+  </div>
+  <div class="header-right">
+    <div class="year">2025</div>
+    <div class="label">Οικονομική Χρήση</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('overview',this)">📊 Επισκόπηση</button>
+  <button class="tab-btn" onclick="showTab('monthly',this)">📅 Μηνιαία</button>
+  <button class="tab-btn" onclick="showTab('expenses',this)">💸 Έξοδα</button>
+  <button class="tab-btn" onclick="showTab('breakdown',this)">🔍 Ανάλυση</button>
+</div>
+
+<div class="main">
+
+  <!-- TAB 1 · ΕΠΙΣΚΟΠΗΣΗ -->
+  <div class="tab-content active" id="tab-overview">
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-label">Συνολικά Έσοδα</div>
+        <div class="kpi-value">298.498</div>
+        <div class="kpi-sub">Εμπορεύματα + Υπηρεσίες</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Συνολικά Έξοδα</div>
+        <div class="kpi-value">253.287</div>
+        <div class="kpi-sub">Αγορές + Λοιπά</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Καθαρό Αποτέλεσμα</div>
+        <div class="kpi-value">45.211</div>
+        <div class="kpi-sub">Κέρδος χρήσης 2025</div>
+        <span class="kpi-badge badge-green">↑ Κερδοφόρο</span>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Μεικτό Κέρδος Εμπ.</div>
+        <div class="kpi-value">49.184</div>
+        <div class="kpi-sub">Περιθώριο 25%</div>
+        <span class="kpi-badge badge-amber">Εμπορεύματα</span>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Έσοδα Υπηρεσιών</div>
+        <div class="kpi-value">105.289</div>
+        <div class="kpi-sub">35% του συνόλου</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Μισθοδοσία</div>
+        <div class="kpi-value">70.535</div>
+        <div class="kpi-sub">28% των εσόδων</div>
+        <span class="kpi-badge badge-red">Μεγαλύτερο κόστος</span>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      💡 <strong>Βασικές παρατηρήσεις:</strong> Κερδοφόρα χρήση με καθαρό αποτέλεσμα <strong>€45.211</strong>. Μοναδικός ζημιογόνος μήνας ο Φεβρουάριος (−€847). Ιούνιος–Ιούλιος οι πιο δυνατοί μήνες. Η μισθοδοσία είναι το μεγαλύτερο κόστος (28% εσόδων).
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Έσοδα vs Έξοδα ανά Μήνα</div>
+      <div class="chart-sub">Σύγκριση μηνιαίων εσόδων και εξόδων (€)</div>
+      <div class="chart-wrap tall"><canvas id="chartRevenueExpense"></canvas></div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">Σύνθεση Εσόδων</div>
+        <div class="chart-sub">Κατανομή ανά κατηγορία</div>
+        <div class="chart-wrap"><canvas id="chartRevenuePie"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Σύνθεση Εξόδων</div>
+        <div class="chart-sub">Κατανομή κόστους</div>
+        <div class="chart-wrap"><canvas id="chartExpensePie"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 · ΜΗΝΙΑΙΑ -->
+  <div class="tab-content" id="tab-monthly">
+    <div class="section-title">Μηνιαίο Αποτέλεσμα</div>
+    <div class="month-grid">
+      <div class="month-pill"><div class="m-name">Ιαν</div><div class="m-val pos">3.363</div></div>
+      <div class="month-pill neg-month"><div class="m-name">Φεβ</div><div class="m-val neg">-847</div></div>
+      <div class="month-pill"><div class="m-name">Μαρ</div><div class="m-val pos">3.852</div></div>
+      <div class="month-pill"><div class="m-name">Απρ</div><div class="m-val pos">3.263</div></div>
+      <div class="month-pill"><div class="m-name">Μαϊ</div><div class="m-val pos">3.790</div></div>
+      <div class="month-pill"><div class="m-name">Ιουν</div><div class="m-val pos">8.380</div></div>
+      <div class="month-pill"><div class="m-name">Ιουλ</div><div class="m-val pos">8.353</div></div>
+      <div class="month-pill"><div class="m-name">Αυγ</div><div class="m-val pos">1.230</div></div>
+      <div class="month-pill"><div class="m-name">Σεπ</div><div class="m-val pos">2.396</div></div>
+      <div class="month-pill"><div class="m-name">Οκτ</div><div class="m-val pos">4.242</div></div>
+      <div class="month-pill"><div class="m-name">Νοε</div><div class="m-val pos">7.040</div></div>
+      <div class="month-pill"><div class="m-name">Δεκ</div><div class="m-val pos">149</div></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Προοδευτικά Κέρδη 2025</div>
+      <div class="chart-sub">Συσσωρευμένο αποτέλεσμα ανά μήνα (€)</div>
+      <div class="chart-wrap tall"><canvas id="chartCumulative"></canvas></div>
+    </div>
+
+    <div class="table-card">
+      <div class="chart-title" style="margin-bottom:0.65rem">Αναλυτική Μηνιαία Κατάσταση</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Μήνας</th><th>Έσοδα Εμπ.</th><th>Έσοδα Υπηρ.</th>
+            <th>Σύνολο</th><th>Έξοδα</th><th>Αποτέλ.</th><th>Προοδ.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Ιανουάριος</td><td>19.153</td><td>8.215</td><td>27.368</td><td>9.110</td><td class="pos">+3.363</td><td class="pos">3.363</td></tr>
+          <tr><td>Φεβρουάριος</td><td>12.203</td><td>6.024</td><td>18.227</td><td>7.915</td><td class="neg">-847</td><td class="pos">2.516</td></tr>
+          <tr><td>Μάρτιος</td><td>14.190</td><td>8.051</td><td>22.241</td><td>6.848</td><td class="pos">+3.852</td><td class="pos">6.369</td></tr>
+          <tr><td>Απρίλιος</td><td>14.816</td><td>9.094</td><td>23.910</td><td>9.764</td><td class="pos">+3.263</td><td class="pos">9.632</td></tr>
+          <tr><td>Μάιος</td><td>17.269</td><td>8.919</td><td>26.188</td><td>8.436</td><td class="pos">+3.790</td><td class="pos">13.422</td></tr>
+          <tr><td>Ιούνιος</td><td>15.843</td><td>9.494</td><td>25.337</td><td>6.290</td><td class="pos">+8.380</td><td class="pos">21.801</td></tr>
+          <tr><td>Ιούλιος</td><td>22.068</td><td>11.987</td><td>34.055</td><td>9.985</td><td class="pos">+8.353</td><td class="pos">30.154</td></tr>
+          <tr><td>Αύγουστος</td><td>12.722</td><td>6.164</td><td>18.886</td><td>9.205</td><td class="pos">+1.230</td><td class="pos">31.384</td></tr>
+          <tr><td>Σεπτέμβριος</td><td>15.144</td><td>8.154</td><td>23.298</td><td>8.651</td><td class="pos">+2.396</td><td class="pos">33.780</td></tr>
+          <tr><td>Οκτώβριος</td><td>14.575</td><td>9.393</td><td>23.968</td><td>9.476</td><td class="pos">+4.242</td><td class="pos">38.022</td></tr>
+          <tr><td>Νοέμβριος</td><td>15.936</td><td>9.819</td><td>25.755</td><td>8.570</td><td class="pos">+7.040</td><td class="pos">45.062</td></tr>
+          <tr><td>Δεκέμβριος</td><td>19.288</td><td>9.976</td><td>29.264</td><td>15.015</td><td class="pos">+149</td><td class="pos">45.211</td></tr>
+          <tr class="total"><td>ΣΥΝΟΛΟ</td><td>193.210</td><td>105.289</td><td>298.499</td><td>109.262</td><td class="pos">+45.211</td><td class="pos">45.211</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3 · ΕΞΟΔΑ -->
+  <div class="tab-content" id="tab-expenses">
+    <div class="section-title">Ανάλυση Εξόδων</div>
+    <div class="kpi-grid">
+      <div class="kpi-card red">
+        <div class="kpi-label">Μισθοδοσία</div>
+        <div class="kpi-value">70.535</div>
+        <span class="kpi-badge badge-red">28% εσόδων</span>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Λοιπά Γενικά</div>
+        <div class="kpi-value">32.892</div>
+        <span class="kpi-badge badge-amber">Διάφορα 63/64</span>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Ενοίκιο</div>
+        <div class="kpi-value">7.143</div>
+        <div class="kpi-sub">Σταθερό</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Καύσιμα ΦΙΧ</div>
+        <div class="kpi-value">5.835</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">ΕΦΚΑ</div>
+        <div class="kpi-value">2.795</div>
+        <div class="kpi-sub">Ασφαλιστικές</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Ενέργεια</div>
+        <div class="kpi-value">1.992</div>
+        <div class="kpi-sub">Ρεύμα κλπ</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Εξέλιξη Κύριων Εξόδων ανά Μήνα</div>
+      <div class="chart-sub">Μισθοδοσία vs Λοιπά Έξοδα (€)</div>
+      <div class="chart-wrap tall"><canvas id="chartExpenseTrend"></canvas></div>
+    </div>
+
+    <div class="table-card">
+      <div class="chart-title" style="margin-bottom:0.65rem">Κατηγορίες Εξόδων – Σύνολο 2025</div>
+      <table>
+        <thead>
+          <tr><th>Κατηγορία</th><th>Σύνολο (€)</th><th>% Εξόδων</th><th>% Εσόδων</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>Αγορές Εμπορευμάτων</td><td>144.025</td><td>57%</td><td>48%</td></tr>
+          <tr class="highlight"><td>Μισθοδοσία</td><td>70.535</td><td>28%</td><td>24%</td></tr>
+          <tr><td>Διάφορα Έξοδα 64*</td><td>11.320</td><td>4,5%</td><td>3,8%</td></tr>
+          <tr><td>Ενοίκιο</td><td>7.143</td><td>2,8%</td><td>2,4%</td></tr>
+          <tr><td>Καύσιμα ΦΙΧ</td><td>5.835</td><td>2,3%</td><td>2,0%</td></tr>
+          <tr><td>Αμοιβές Τρίτων</td><td>5.508</td><td>2,2%</td><td>1,8%</td></tr>
+          <tr><td>ΕΦΚΑ</td><td>2.795</td><td>1,1%</td><td>0,9%</td></tr>
+          <tr><td>Ενέργεια</td><td>1.992</td><td>0,8%</td><td>0,7%</td></tr>
+          <tr><td>Τραπεζικά</td><td>1.470</td><td>0,6%</td><td>0,5%</td></tr>
+          <tr><td>Τηλεφωνικά</td><td>1.284</td><td>0,5%</td><td>0,4%</td></tr>
+          <tr><td>Διάφορα Έξοδα 63*</td><td>1.397</td><td>0,6%</td><td>0,5%</td></tr>
+          <tr><td>Αμοιβή Λογιστή</td><td>200</td><td>0,1%</td><td>0,1%</td></tr>
+          <tr class="total"><td>ΣΥΝΟΛΟ ΕΞΟΔΩΝ</td><td>253.287</td><td>100%</td><td>85%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4 · ΑΝΑΛΥΣΗ -->
+  <div class="tab-content" id="tab-breakdown">
+    <div class="section-title">Αναλυτική Εικόνα</div>
+
+    <div class="insight-box">
+      📈 <strong>Καλύτεροι Μήνες:</strong> Ιούνιος (€8.380), Ιούλιος (€8.353), Νοέμβριος (€7.040).<br><br>
+      ⚠️ <strong>Προσοχή:</strong> Δεκέμβριος με €15.015 έξοδα — σχεδόν διπλάσια του μέσου όρου.<br><br>
+      ✅ <strong>Περιθώριο Εμπορευμάτων:</strong> Διακύμανση από 9% (Φεβρουάριος) έως 36% (Νοέμβριος).
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">Μεικτό Περιθώριο ανά Μήνα</div>
+        <div class="chart-sub">% Μεικτού Κέρδους Εμπορευμάτων</div>
+        <div class="chart-wrap"><canvas id="chartMargin"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Κέρδος/Ζημία ανά Μήνα</div>
+        <div class="chart-sub">Θετικό / Αρνητικό αποτέλεσμα (€)</div>
+        <div class="chart-wrap"><canvas id="chartPnL"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Εμπορεύματα Χ vs Λ</div>
+        <div class="chart-sub">Σύγκριση δύο κατηγοριών (€)</div>
+        <div class="chart-wrap"><canvas id="chartProductCompare"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Υπηρεσίες Χ vs Λ</div>
+        <div class="chart-sub">Έσοδα υπηρεσιών ανά κατηγορία (€)</div>
+        <div class="chart-wrap"><canvas id="chartServiceCompare"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  const months = ['Ιαν','Φεβ','Μαρ','Απρ','Μαϊ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+  const totalRevenue  = [27368,18227,22241,23910,26188,25337,34055,18886,23298,23968,25755,29264];
+  const totalExpenses = [9110,7915,6848,9764,8436,6290,9985,9205,8651,9476,8570,15015];
+  const pnl        = [3363,-847,3852,3263,3790,8380,8353,1230,2396,4242,7040,149];
+  const cumulative = [3363,2516,6369,9632,13422,21801,30154,31384,33780,38022,45062,45211];
+  const margins    = [22,9,19,27,19,33,29,34,19,30,36,27];
+  const prodX      = [7800,7143,6750,7547,10701,7947,7483,3848,4836,6815,6966,10724];
+  const prodL      = [11353,5061,7440,7269,6569,7897,14585,8874,10308,7760,8970,8564];
+  const svcX       = [5083,2897,3492,4090,5263,5738,3645,1822,3585,4180,3791,3787];
+  const svcL       = [3132,2276,4405,4365,3656,3756,8342,4105,4539,5212,6028,6190];
+  const salaries   = [4597,4840,3461,7122,4984,3788,5676,8033,5709,5721,5436,11166];
+  const otherExp   = [4513,3075,3386,2642,3452,2502,4309,1172,2942,3755,3134,3849];
+
+  Chart.defaults.font.family = 'Inter, sans-serif';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#64748b';
+
+  const base = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } } },
+    scales: { y: { grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+  };
+
+  new Chart(document.getElementById('chartRevenueExpense'), {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label: 'Έσοδα', data: totalRevenue, backgroundColor: 'rgba(37,99,235,0.7)', borderRadius: 4 },
+      { label: 'Έξοδα', data: totalExpenses, backgroundColor: 'rgba(220,38,38,0.65)', borderRadius: 4 }
+    ]},
+    options: { ...base, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartRevenuePie'), {
+    type: 'doughnut',
+    data: { labels: ['Εμπ. Χ','Εμπ. Λ','Υπηρ. Χ','Υπηρ. Λ','Επιδοτήσεις','Πώληση Παγίων'],
+      datasets: [{ data: [88559,104650,47373,56004,609,1301],
+        backgroundColor: ['#2563eb','#1d4ed8','#16a34a','#15803d','#d97706','#9ca3af'],
+        borderWidth: 2, borderColor: '#fff' }]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10, padding: 7 } } } }
+  });
+
+  new Chart(document.getElementById('chartExpensePie'), {
+    type: 'doughnut',
+    data: { labels: ['Αγορές Εμπ.','Μισθοδοσία','Λοιπά 64*','Ενοίκιο','Καύσιμα','Αμοιβές','Άλλα'],
+      datasets: [{ data: [144025,70535,11320,7143,5835,5508,8921],
+        backgroundColor: ['#dc2626','#ef4444','#f97316','#d97706','#eab308','#84cc16','#94a3b8'],
+        borderWidth: 2, borderColor: '#fff' }]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10, padding: 7 } } } }
+  });
+
+  new Chart(document.getElementById('chartCumulative'), {
+    type: 'line',
+    data: { labels: months, datasets: [{ label: 'Προοδευτικό (€)', data: cumulative,
+      borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.1)',
+      fill: true, tension: 0.4, pointRadius: 5, pointBackgroundColor: '#16a34a' }]},
+    options: { ...base, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartExpenseTrend'), {
+    type: 'line',
+    data: { labels: months, datasets: [
+      { label: 'Μισθοδοσία', data: salaries, borderColor: '#dc2626', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4 },
+      { label: 'Λοιπά Έξοδα', data: otherExp, borderColor: '#d97706', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4 }
+    ]},
+    options: { ...base, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartMargin'), {
+    type: 'bar',
+    data: { labels: months, datasets: [{ label: '% Μεικτό Κέρδος', data: margins,
+      backgroundColor: margins.map(m => m > 25 ? 'rgba(22,163,74,0.75)' : m < 15 ? 'rgba(220,38,38,0.75)' : 'rgba(217,119,6,0.7)'),
+      borderRadius: 4 }]},
+    options: { ...base, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 50, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartPnL'), {
+    type: 'bar',
+    data: { labels: months, datasets: [{ label: 'Κέρδος/Ζημία (€)', data: pnl,
+      backgroundColor: pnl.map(v => v >= 0 ? 'rgba(22,163,74,0.75)' : 'rgba(220,38,38,0.75)'),
+      borderRadius: 4 }]},
+    options: { ...base, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartProductCompare'), {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label: 'Εμπ. Χ', data: prodX, backgroundColor: 'rgba(37,99,235,0.7)', borderRadius: 3 },
+      { label: 'Εμπ. Λ', data: prodL, backgroundColor: 'rgba(147,51,234,0.6)', borderRadius: 3 }
+    ]},
+    options: { ...base, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartServiceCompare'), {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label: 'Υπηρ. Χ', data: svcX, backgroundColor: 'rgba(22,163,74,0.7)', borderRadius: 3 },
+      { label: 'Υπηρ. Λ', data: svcL, backgroundColor: 'rgba(5,150,105,0.6)', borderRadius: 3 }
+    ]},
+    options: { ...base, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+</script>
+</body>
+</html>
